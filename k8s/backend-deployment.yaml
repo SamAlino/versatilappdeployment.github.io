@@ -1,0 +1,37 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: versatil-backend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: versatil-backend
+  template:
+    metadata:
+      labels:
+        app: versatil-backend
+    spec:
+      containers:
+      - name: backend
+        image: 2702271852versatilacr.azurecr.io/versatil-backend:latest
+        ports:
+        - containerPort: 8080
+        env:
+        - name: DB_HOST
+          value: postgres
+        - name: DB_PORT
+          value: "5432"
+        - name: DB_USER
+          value: postgres
+        - name: DB_PASS
+          value: "12345678"
+        - name: DB_NAME
+          value: versatilDB
+        resources:
+          requests:
+            cpu: 100m
+            memory: 128Mi
+          limits:
+            cpu: 500m
+            memory: 256Mi

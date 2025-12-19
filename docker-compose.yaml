@@ -1,0 +1,59 @@
+version: "3.9"
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 12345678
+      POSTGRES_DB: versatilDB
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data   # Volume untuk menyimpan data Postgres
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - versatil-network
+
+  backend:
+    build: ./versatIL-backend
+    image: versatil-backend:latest
+    container_name: backend
+    environment:
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_USER: postgres
+      DB_PASS: 12345678
+      DB_NAME: versatilDB
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    networks:
+      - versatil-network
+
+  frontend:
+    build: ./versatIL-frontend
+    image: versatil-frontend:latest
+    container_name: frontend
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - versatil-network
+
+# Volume untuk Postgres
+volumes:
+  pgdata:
+
+# Network untuk semua service
+networks:
+  versatil-network:
+    driver: bridge
